@@ -7,13 +7,16 @@ import org.wpilib.hardware.bus.CANPort;
 public class CanIDConstants {
   public static RobotType ROBOT = GlobalConstants.ROBOT;
 
-  // CANPorts
+  // CANPorts and CANBus
   public static final CANPort MECHANISM_ARM_SPARK_FLEX = CANPort.CAN_S0;
   public static final CANPort INTAKE_PIVOT_IO_FLEX = CANPort.CAN_S0;
   public static final CANPort INTAKE_PIVOT_IO_MAX = CANPort.CAN_S0;
+  public static final CANBus INTAKE_PIVOT_BUS = new CANBus(CANPort.CAN_S0);
+  public static final CANBus INTAKE_BUS = new CANBus(CANPort.CAN_S0);
   public static final CANPort SHOOTER_PIVOT_IO_FLEX = CANPort.CAN_S0;
   public static final CANPort SHOOTER_PIVOT_IO_MAX = CANPort.CAN_S0;
   public static final CANPort SWERVE = CANPort.CAN_S0;
+  public static final CANBus INDEXER_BUS = new CANBus(CANPort.CAN_S0);
 
   public static final String MODULE_IO_FULL_KRAKEN = "can_s0";
 
