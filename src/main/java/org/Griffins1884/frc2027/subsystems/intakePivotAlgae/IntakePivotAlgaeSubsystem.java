@@ -38,6 +38,7 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
 
   private final IntakePivotAlgaeArm primary;
   private static final double LOOP_PERIOD_SEC = 0.02;
+  @Getter private double requestedPosition = 0.0;
 
   public IntakePivotAlgaeSubsystem(String name, IntakePivotAlgaeIO primaryIO) {
     primary = new IntakePivotAlgaeSubsystem.IntakePivotAlgaeArm(name, primaryIO, () -> goal);
