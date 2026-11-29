@@ -11,6 +11,19 @@ public class MechanismArmIOSim implements MechanismArmIO {
   private double appliedVolts = 0.0;
   private double positionOffset = 0.0;
 
+  public MechanismArmIOSim(int numMotors, double startingAngle, double armLength) {
+    sim =
+        new SingleJointedArmSim(
+            DCMotor.getNeoVortex(numMotors),
+            (10 / Units.metersToInches(0.012) / 0.5),
+            1,
+            armLength,
+            0,
+            Units.degreesToRadians(110),
+            false,
+            startingAngle);
+  }
+
   public MechanismArmIOSim(int numMotors, double startingAngle) {
     sim =
         new SingleJointedArmSim(
