@@ -13,7 +13,6 @@ import org.Griffins1884.frc2027.mechanisms.arms.PositionArmMechanism;
 import org.Griffins1884.frc2027.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import org.wpilib.hardware.discrete.DigitalInput;
@@ -39,8 +38,7 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
   private final IntakePivotAlgaeArm primary;
   private static final double LOOP_PERIOD_SEC = 0.02;
 
-  public IntakePivotAlgaeSubsystem(
-      String name, IntakePivotAlgaeIO primaryIO) {
+  public IntakePivotAlgaeSubsystem(String name, IntakePivotAlgaeIO primaryIO) {
     primary = new IntakePivotAlgaeSubsystem.IntakePivotAlgaeArm(name, primaryIO, () -> goal);
   }
 
