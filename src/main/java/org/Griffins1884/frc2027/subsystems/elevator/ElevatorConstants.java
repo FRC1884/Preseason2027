@@ -20,5 +20,5 @@ public final class ElevatorConstants {
   public static final double MAX_MOTOR_VOLTS = 12.0;
 
   public static final double ROTATION_TO_HEIGHT_RATIO =
-      0.5; // Formula: (Sprocket teeth * Chain Pitch) / Gear Ratio (36*5)/(5.6:1)
+      32.14; // Formula: (Sprocket teeth * Chain Pitch) / Gear Ratio (36*5)/(5.6:1)
 }
