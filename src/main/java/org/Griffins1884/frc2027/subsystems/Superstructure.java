@@ -152,13 +152,11 @@ public class Superstructure extends SubsystemBase {
           case SIM, REPLAY ->
               new IntakePivotAlgaeSubsystem(
                   "AlgaeIntakePivotSim",
-                  new IntakePivotAlgaeIOSim(1, Math.toRadians(0)),
                   new IntakePivotAlgaeIOSim(1, Math.toRadians(0)));
           case REAL ->
               new IntakePivotAlgaeSubsystem(
                   "AlgaeIntakePivotReal",
-                  new IntakePivotAlgaeIOKraken(CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[0], false),
-                  new IntakePivotAlgaeIOKraken(CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[1], false));
+                  new IntakePivotAlgaeIOKraken(CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[0], false));
         };
     configureStateChooser();
   }
