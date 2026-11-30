@@ -1,5 +1,6 @@
 package org.Griffins1884.frc2027.OI;
 
+import static org.Griffins1884.frc2027.Config.Controllers.DRIVER_PORT;
 import static org.wpilib.command2.Commands.startEnd;
 import static org.wpilib.driverstation.GenericHID.RumbleType.*;
 
@@ -7,6 +8,7 @@ import java.util.function.DoubleSupplier;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.button.CommandGenericHID;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
 
@@ -62,7 +64,7 @@ public class XboxDriverMap extends CommandXboxController implements DriverMap {
 
   @Override
   public Trigger autoAlign() {
-    return x();
+    return new CommandGenericHID(DRIVER_PORT).button(13);
   }
 
   // Unused Intentionally

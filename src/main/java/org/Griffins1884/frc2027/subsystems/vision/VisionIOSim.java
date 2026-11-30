@@ -67,7 +67,7 @@ public class VisionIOSim implements VisionIO {
     SimCameraProperties cameraProp = new SimCameraProperties();
     cameraProp.setCalibration(960, 720, Rotation2d.fromDegrees(90)); // Resolution & diagonal FOV
     cameraProp.setCalibError(0.25, 0.08); // Average & std dev pixel noise
-    cameraProp.setFPS(50); // 50 FPS so it should keep up with the sim
+    cameraProp.setFPS(20);
     cameraProp.setAvgLatencyMs(35);
     cameraProp.setLatencyStdDevMs(5);
 
@@ -93,7 +93,7 @@ public class VisionIOSim implements VisionIO {
 
     var results = camera.getAllUnreadResults(); // Can only run once per loop, since it empties it
 
-    resetInputs(inputs);
+    // resetInputs(inputs);
 
     processResults(inputs, results);
 
