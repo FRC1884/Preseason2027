@@ -176,11 +176,6 @@ public final class RobotMechanismDefinitions {
                               CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[0],
                               IntakePivotAlgaeConstants.INVERTED[0],
                               MechanismDefinition.FollowerMode.INDEPENDENT,
-                              IntakePivotAlgaeConstants.CURRENT_LIMIT_AMPS),
-                          motor(
-                              CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[1],
-                              IntakePivotAlgaeConstants.INVERTED[1],
-                              MechanismDefinition.FollowerMode.FOLLOW_LEADER_INVERTED,
                               IntakePivotAlgaeConstants.CURRENT_LIMIT_AMPS)),
                       IntakePivotAlgaeConstants.POSITION_COEFFICIENT,
                       MechanismDefinition.FeedbackSensorType.INTERNAL,
