@@ -151,8 +151,7 @@ public class Superstructure extends SubsystemBase {
         switch (MODE) {
           case SIM, REPLAY ->
               new IntakePivotAlgaeSubsystem(
-                  "AlgaeIntakePivotSim",
-                  new IntakePivotAlgaeIOSim(1, Math.toRadians(0)));
+                  "AlgaeIntakePivotSim", new IntakePivotAlgaeIOSim(1, Math.toRadians(0)));
           case REAL ->
               new IntakePivotAlgaeSubsystem(
                   "AlgaeIntakePivotReal",
