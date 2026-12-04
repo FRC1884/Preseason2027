@@ -227,6 +227,6 @@
   "root":"../../java/org/Griffins1884/frc2027/commands",
   "genVars":true,
   "genTrajData":true,
-  "useChoreoLib":true
+  "useChoreoLib":false
  }
 }

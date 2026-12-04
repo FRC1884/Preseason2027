@@ -1,8 +1,8 @@
 // spotless:off
 package org.Griffins1884.frc2027.commands;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.*;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.*;
 
 /**
  * Generated file containing variables defined in Choreo.

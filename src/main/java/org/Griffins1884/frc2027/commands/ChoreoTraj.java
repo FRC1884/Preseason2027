@@ -1,15 +1,12 @@
 // spotless:off
 package org.Griffins1884.frc2027.commands;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import java.util.Map;
 import java.util.OptionalInt;
 
-import choreo.auto.AutoRoutine;
-import choreo.auto.AutoTrajectory;
-// If the 2 imports above cause errors because you're not using ChoreoLib,
-// turn off "Include ChoreoLib-specific Helpers" in Choreo's codegen settings.
+
 
 /**
  * A class containing the name, start pose, end pose, and total time of every Choreo trajectory.
@@ -24,14 +21,140 @@ public record ChoreoTraj(
     Pose2d initialPoseBlue,
     Pose2d endPoseBlue
 ) {
-    
+    public static final ChoreoTraj FrontBlueCoral3toFrontBlueCoral4 = new ChoreoTraj(
+        "FrontBlueCoral3toFrontBlueCoral4",
+        OptionalInt.empty(),
+        0.51817,
+        new Pose2d(6, 3.7, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(6, 4.3, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj LeftBlueHumanPlayertoFrontLeftBlueCoral2 = new ChoreoTraj(
+        "LeftBlueHumanPlayertoFrontLeftBlueCoral2",
+        OptionalInt.empty(),
+        1.40153,
+        new Pose2d(1.3, 7.2, Rotation2d.fromRadians(2.2)),
+        new Pose2d(5, 5.5, Rotation2d.fromRadians(-2.1))
+    );
+    public static final ChoreoTraj LeftBlueStartPosetoFrontBlueCoral4 = new ChoreoTraj(
+        "LeftBlueStartPosetoFrontBlueCoral4",
+        OptionalInt.empty(),
+        1.06623,
+        new Pose2d(7.6, 6.3, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(6, 4.3, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj FrontRightCoral1toRightBlueHumanPlayer = new ChoreoTraj(
+        "FrontRightCoral1toRightBlueHumanPlayer",
+        OptionalInt.empty(),
+        1.51977,
+        new Pose2d(5.5, 2.8, Rotation2d.fromRadians(2.1)),
+        new Pose2d(1.3, 0.8, Rotation2d.fromRadians(-2.2))
+    );
+    public static final ChoreoTraj RightBlueStartPosetoFrontBlueCoral3 = new ChoreoTraj(
+        "RightBlueStartPosetoFrontBlueCoral3",
+        OptionalInt.empty(),
+        1.0825,
+        new Pose2d(7.6, 1.6, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(6, 3.7, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj RightBlueHumanPlayertoFrontRightBlueCoral2 = new ChoreoTraj(
+        "RightBlueHumanPlayertoFrontRightBlueCoral2",
+        OptionalInt.empty(),
+        1.40153,
+        new Pose2d(1.3, 0.8, Rotation2d.fromRadians(-2.2)),
+        new Pose2d(5, 2.5, Rotation2d.fromRadians(2.1))
+    );
+    public static final ChoreoTraj FrontLeftBlueCoral1toLeftBlueStartPose = new ChoreoTraj(
+        "FrontLeftBlueCoral1toLeftBlueStartPose",
+        OptionalInt.empty(),
+        1.03167,
+        new Pose2d(5.5, 5.2, Rotation2d.fromRadians(-2.1)),
+        new Pose2d(7.6, 6.3, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj FrontRightBlueCoral1toRightBlueStartPose = new ChoreoTraj(
+        "FrontRightBlueCoral1toRightBlueStartPose",
+        OptionalInt.empty(),
+        1.04197,
+        new Pose2d(5.5, 2.8, Rotation2d.fromRadians(2.1)),
+        new Pose2d(7.6, 1.6, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj RightBlueHumanPlayertoFrontRightBlueCoral1 = new ChoreoTraj(
+        "RightBlueHumanPlayertoFrontRightBlueCoral1",
+        OptionalInt.empty(),
+        1.51977,
+        new Pose2d(1.3, 0.8, Rotation2d.fromRadians(-2.2)),
+        new Pose2d(5.5, 2.8, Rotation2d.fromRadians(2.1))
+    );
+    public static final ChoreoTraj FrontCoral4toFrontCoral3 = new ChoreoTraj(
+        "FrontCoral4toFrontCoral3",
+        OptionalInt.empty(),
+        0.51817,
+        new Pose2d(6, 4.3, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(6, 3.7, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj FrontBlueCoral3toRightBlueStartPose = new ChoreoTraj(
+        "FrontBlueCoral3toRightBlueStartPose",
+        OptionalInt.empty(),
+        1.0825,
+        new Pose2d(6, 3.7, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(7.6, 1.6, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj FrontBlueCoral4toLeftBlueStartPose = new ChoreoTraj(
+        "FrontBlueCoral4toLeftBlueStartPose",
+        OptionalInt.empty(),
+        1.06623,
+        new Pose2d(6, 4.3, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(7.6, 6.3, Rotation2d.fromRadians(3.14159))
+    );
+    public static final ChoreoTraj FrontLeftBlueCoral1toLeftBlueHumanPlayer = new ChoreoTraj(
+        "FrontLeftBlueCoral1toLeftBlueHumanPlayer",
+        OptionalInt.empty(),
+        1.51977,
+        new Pose2d(5.5, 5.2, Rotation2d.fromRadians(-2.1)),
+        new Pose2d(1.3, 7.2, Rotation2d.fromRadians(2.2))
+    );
+    public static final ChoreoTraj LeftBlueHumanPlayertoFrontLeftBlueCoral1 = new ChoreoTraj(
+        "LeftBlueHumanPlayertoFrontLeftBlueCoral1",
+        OptionalInt.empty(),
+        1.51977,
+        new Pose2d(1.3, 7.2, Rotation2d.fromRadians(2.2)),
+        new Pose2d(5.5, 5.2, Rotation2d.fromRadians(-2.1))
+    );
+    public static final ChoreoTraj LeftBlueStartPosetoFrontLeftBlueCoral1 = new ChoreoTraj(
+        "LeftBlueStartPosetoFrontLeftBlueCoral1",
+        OptionalInt.empty(),
+        1.03167,
+        new Pose2d(7.6, 6.3, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(5.5, 5.2, Rotation2d.fromRadians(-2.1))
+    );
+    public static final ChoreoTraj RightBlueStartPosetoFrontRightBlueCoral1 = new ChoreoTraj(
+        "RightBlueStartPosetoFrontRightBlueCoral1",
+        OptionalInt.empty(),
+        1.03768,
+        new Pose2d(7.6, 1.6, Rotation2d.fromRadians(3.14159)),
+        new Pose2d(5.5, 2.7591, Rotation2d.fromRadians(2.1))
+    );
 
     /**
      * A map between trajectory names and their corresponding data.
      * This allows for trajectory data to be looked up with strings during runtime.
      */
     public static final Map<String, ChoreoTraj> ALL_TRAJECTORIES = Map.ofEntries(
-    
+        Map.entry("FrontBlueCoral3toFrontBlueCoral4", FrontBlueCoral3toFrontBlueCoral4),
+        Map.entry("LeftBlueHumanPlayertoFrontLeftBlueCoral2", LeftBlueHumanPlayertoFrontLeftBlueCoral2),
+        Map.entry("LeftBlueStartPosetoFrontBlueCoral4", LeftBlueStartPosetoFrontBlueCoral4),
+        Map.entry("FrontRightCoral1toRightBlueHumanPlayer", FrontRightCoral1toRightBlueHumanPlayer),
+        Map.entry("RightBlueStartPosetoFrontBlueCoral3", RightBlueStartPosetoFrontBlueCoral3),
+        Map.entry("RightBlueHumanPlayertoFrontRightBlueCoral2", RightBlueHumanPlayertoFrontRightBlueCoral2),
+        Map.entry("FrontLeftBlueCoral1toLeftBlueStartPose", FrontLeftBlueCoral1toLeftBlueStartPose),
+        Map.entry("FrontRightBlueCoral1toRightBlueStartPose", FrontRightBlueCoral1toRightBlueStartPose),
+        Map.entry("RightBlueHumanPlayertoFrontRightBlueCoral1", RightBlueHumanPlayertoFrontRightBlueCoral1),
+        Map.entry("FrontCoral4toFrontCoral3", FrontCoral4toFrontCoral3),
+        Map.entry("FrontBlueCoral3toRightBlueStartPose", FrontBlueCoral3toRightBlueStartPose),
+        Map.entry("FrontBlueCoral4toLeftBlueStartPose", FrontBlueCoral4toLeftBlueStartPose),
+        Map.entry("FrontLeftBlueCoral1toLeftBlueHumanPlayer", FrontLeftBlueCoral1toLeftBlueHumanPlayer),
+        Map.entry("LeftBlueHumanPlayertoFrontLeftBlueCoral1", LeftBlueHumanPlayertoFrontLeftBlueCoral1),
+        Map.entry("LeftBlueStartPosetoFrontLeftBlueCoral1", LeftBlueStartPosetoFrontLeftBlueCoral1),
+        Map.entry("RightBlueStartPosetoFrontRightBlueCoral1", RightBlueStartPosetoFrontRightBlueCoral1)
     );
 
     /**
@@ -46,16 +169,5 @@ public record ChoreoTraj(
         return traj;
     }
     
-    // If these methods cause errors because you're not using ChoreoLib,
-    // turn off "Include ChoreoLib-specific Helpers" in Choreo's codegen settings.
-    /**
-     * Load an AutoTrajectory directly from a ChoreoTraj, which may be a segment of a larger trajectory.
-     */
-    public AutoTrajectory asAutoTraj(AutoRoutine routine) {
-        if (this.segment.isPresent()) {
-            return routine.trajectory(this.name, this.segment.getAsInt());
-        }
-        return routine.trajectory(this.name);
-    }
 }
 // spotless:on
