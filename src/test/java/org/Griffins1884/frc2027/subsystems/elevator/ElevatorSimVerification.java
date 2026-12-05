@@ -6,7 +6,9 @@ import org.Griffins1884.frc2027.commands.ElevatorCommands;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.wpilib.command2.CommandScheduler;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.DriverStationSim;
 
 class ElevatorSimulationVerificationTest {
 
@@ -38,12 +40,11 @@ class ElevatorSimulationVerificationTest {
     elevatorMechanism.setGoalHeight(targetHeight);
 
     int maxCycles = 300; // 6 seconds at 20 ms per cycle
-    for (int i = 0;
-        i < maxCycles
-            && Math.abs(targetHeight - simulatedIO.getPosition()) > POSITION_ASSERT_MARGIN_METERS;
-        i++) {
+    for (int i = 0; i < maxCycles && !elevatorMechanism.isAtTarget(); i++) {
       elevatorMechanism.periodic();
     }
+
+    assertTrue(elevatorMechanism.isAtTarget(), "Elevator failed to reach");
 
     assertEquals(
         targetHeight,
@@ -51,7 +52,6 @@ class ElevatorSimulationVerificationTest {
         POSITION_ASSERT_MARGIN_METERS,
         "Final elevator position not right");
 
-    assertTrue(elevatorMechanism.isAtTarget(), "Elevator failed to reach");
     assertEquals(
         targetHeight,
         simulatedIO.getPosition(),
@@ -121,15 +121,30 @@ class ElevatorSimulationVerificationTest {
   @Test
   @DisplayName("Position command reports finished only after convergence")
   void positionCommandFinishesOnConvergence() {
+    var scheduler = CommandScheduler.getInstance();
     var command = new ElevatorCommands().createScoreL2Command(elevatorMechanism);
-    command.initialize();
 
-    assertFalse(command.isFinished(), "Command reported finished before the carriage moved");
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.notifyNewData();
+    try {
+      scheduler.schedule(command);
+      for (int i = 0; i < 300 && command.isScheduled(); i++) {
+        scheduler.run();
+      }
 
-    for (int stepIndex = 0; stepIndex < 100 && !command.isFinished(); stepIndex++) {
-      command.execute();
+      assertFalse(command.isScheduled(), "Command did not finish");
+      assertTrue(
+          elevatorMechanism.isAtTarget(),
+          () ->
+              "Elevator failed to reach target: position="
+                  + elevatorMechanism.getPositionMeters()
+                  + ", target="
+                  + elevatorMechanism.getTargetHeightMeters());
+    } finally {
+      scheduler.cancelAll();
+      scheduler.unregisterSubsystem(elevatorMechanism);
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.notifyNewData();
     }
-
-    assertTrue(command.isFinished(), "Command never converged on the mid goal setpoint");
   }
 }

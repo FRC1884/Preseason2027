@@ -3,22 +3,24 @@ package org.Griffins1884.frc2027.commands;
 import org.Griffins1884.frc2027.subsystems.elevator.ElevatorSetpoints;
 import org.Griffins1884.frc2027.subsystems.elevator.ElevatorSubsystem;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 
 public class ElevatorCommands extends Command {
-  public ElevatorPositionCommand createGoalCommand(
-      ElevatorSubsystem elevator, double targetHeight) {
-    return new ElevatorPositionCommand(elevator, targetHeight);
+
+  public Command createGoalCommand(ElevatorSubsystem elevator, double targetHeight) {
+    return Commands.runOnce(() -> elevator.setGoalHeight(targetHeight), elevator)
+        .andThen(Commands.waitUntil(elevator::isAtTarget));
   }
 
-  public ElevatorPositionCommand createStowCommand(ElevatorSubsystem elevator) {
+  public Command createStowCommand(ElevatorSubsystem elevator) {
     return createGoalCommand(elevator, ElevatorSetpoints.startingHeight);
   }
 
-  public ElevatorPositionCommand createScoreL1Command(ElevatorSubsystem elevator) {
+  public Command createScoreL1Command(ElevatorSubsystem elevator) {
     return createGoalCommand(elevator, ElevatorSetpoints.goalMidHeight);
   }
 
-  public ElevatorPositionCommand createScoreL2Command(ElevatorSubsystem elevator) {
+  public Command createScoreL2Command(ElevatorSubsystem elevator) {
     return createGoalCommand(elevator, ElevatorSetpoints.goalHighHeight);
   }
 
@@ -36,12 +38,6 @@ public class ElevatorCommands extends Command {
       // Apply target setpoint into the motion profile controller.
       if (subsystemRef == null) return;
       subsystemRef.setGoalHeight(commandedTargetHeight);
-    }
-
-    public void execute() {
-      // Maintain continuous target tracking demand.
-      if (subsystemRef == null) return;
-      subsystemRef.periodic();
     }
 
     public boolean isFinished() {
