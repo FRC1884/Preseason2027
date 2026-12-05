@@ -37,6 +37,7 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
 
   private final IntakePivotAlgaeArm primary;
   private static final double LOOP_PERIOD_SEC = 0.02;
+  @Getter private double requestedPosition = 0.0;
 
   public IntakePivotAlgaeSubsystem(String name, IntakePivotAlgaeIO primaryIO) {
     primary = new IntakePivotAlgaeSubsystem.IntakePivotAlgaeArm(name, primaryIO, () -> goal);
@@ -55,6 +56,7 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
   }
 
   public void setGoalPosition(double position) {
+    requestedPosition = position;
     setGoalPositionInternal(position);
   }
 
@@ -104,10 +106,9 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-    IntakePivotAlgaeSubsystem.IntakePivotAlgaeGoal activeGoal = goal;
     boolean openLoopActive = isOpenLoopControlActive();
     if (!openLoopActive) {
-      setGoalPositionInternal(activeGoal.getAngle().getAsDouble());
+      setGoalPositionInternal(getRequestedPosition());
     }
   }
 
