@@ -76,7 +76,7 @@ function buildRow(name, canID, control, input, isEnabled) {
         <tr>
             <td>${name}</td>
             <td>${canID}</td>
-            <td><input id="ControlToggle${canID}" type="button" value="${control}" onclick="this.value=(this.value === 'Voltage' ? 'Throttle' : 'Voltage'); updateInputs('ControlToggle', '${name}', ${canID}, this.value); window.location.reload();"></td>
+            <td><input id="ControlToggle${canID}" type="button" value="${control}" onclick="this.value=(this.value === 'Voltage' ? 'Throttle' : 'Voltage'); updateInputs('ControlToggle', '${name}', ${canID}, this.value);"></td>
             <td>
                 <div class="slider-cell">
                     <input type="range" id="Input${canID}" min="${-limit}" max="${limit}" step="${step}" value="${current}"
@@ -114,20 +114,38 @@ function displayCanFaults() {
 
 function updateInputs(type, name, canID, value) {
     switch (type) {
-        case "ControlToggle":
+        case "ControlToggle": {
             controlMap.set(name, value);
             valueMap.set(name, 0);
+
+            const limit = value === "Voltage" ? 12 : 1;
+            const slider = document.getElementById(`Input${canID}`);
+            const label = document.getElementById(`Label${canID}`);
+
+            if (slider) {
+                slider.min = String(-limit);
+                slider.max = String(limit);
+                slider.step = limit === 12 ? "0.1" : "0.01";
+                slider.value = "0";
+            }
+            if (label) {
+                label.textContent = "0.00";
+            }
+
             ntClient.addSample(MOTOR_TABLE_PREFIX + CONTROL_KEY + name, String(value));
-            ntClient.addSample(MOTOR_TABLE_PREFIX + VALUE_KEY + name, 0)
+            ntClient.addSample(MOTOR_TABLE_PREFIX + VALUE_KEY + name, 0);
             break;
-        case "Input":
+        }
+        case "Input": {
             valueMap.set(name, value);
             ntClient.addSample(MOTOR_TABLE_PREFIX + VALUE_KEY + name, Number(value));
             break;
-        case "State":
+        }
+        case "State": {
             stateMap.set(name, value === "Enabled");
             ntClient.addSample(MOTOR_TABLE_PREFIX + STATES_KEY + name, Boolean(value === "Enabled"));
             break;
+        }
     }
 }
 
