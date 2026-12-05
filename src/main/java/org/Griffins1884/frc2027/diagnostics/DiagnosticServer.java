@@ -4,6 +4,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.TalonFX;
 import java.util.*;
 import org.Griffins1884.frc2027.CanIDConstants;
+import org.Griffins1884.frc2027.Robot;
 import org.wpilib.networktables.*;
 
 public class DiagnosticServer {
@@ -173,24 +174,41 @@ public class DiagnosticServer {
     }
     if ("Voltage".equals(requestedControlMode)) {
       DiagnosticCommands.runMotorVoltage(motor, Math.clamp(requestedValue, -12.0, 12.0));
-      System.out.println(DiagnosticCommands.getEncoderPosition(motor));
     } else if ("Velocity".equals(requestedControlMode)) {
       DiagnosticCommands.runMotorThrottle(motor, Math.clamp(requestedValue, -1.0, 1.0));
     }
   }
 
-  public static void periodic() {
-    for (Map.Entry<String, StringSubscriber> entry : controlModeSubs.entrySet()) {
-      controlModes.put(entry.getKey(), entry.getValue().get());
-    }
-    for (Map.Entry<String, BooleanSubscriber> entry : stateSubs.entrySet()) {
-      states.put(entry.getKey(), entry.getValue().get());
-    }
-    for (Map.Entry<String, DoubleSubscriber> entry : valueSubs.entrySet()) {
-      values.put(entry.getKey(), entry.getValue().get());
-    }
+  public static void stopAll() {
     for (Map.Entry<String, TalonFX> entry : data.entrySet()) {
-      updateMotorStates(entry.getKey());
+      TalonFX motor = entry.getValue();
+      DiagnosticCommands.stopMotor(motor);
+    }
+  }
+
+  public static void periodic() {
+    if (Robot.isUtility()
+        && NetworkTableInstance.getDefault().isConnected()
+        && NetworkTableInstance.getDefault().isValid()) {
+      for (Map.Entry<String, StringSubscriber> entry : controlModeSubs.entrySet()) {
+        controlModes.put(entry.getKey(), entry.getValue().get());
+      }
+      for (Map.Entry<String, BooleanSubscriber> entry : stateSubs.entrySet()) {
+        states.put(entry.getKey(), entry.getValue().get());
+      }
+      for (Map.Entry<String, DoubleSubscriber> entry : valueSubs.entrySet()) {
+        values.put(entry.getKey(), entry.getValue().get());
+      }
+      for (Map.Entry<String, TalonFX> entry : data.entrySet()) {
+        updateMotorStates(entry.getKey());
+      }
+    } else {
+      stopAll();
+      for (Map.Entry<String, TalonFX> entry : data.entrySet()) {
+        controlModes.put(entry.getKey(), "Voltage");
+        states.put(entry.getKey(), false);
+        values.put(entry.getKey(), 0.0);
+      }
     }
     publishData();
   }
