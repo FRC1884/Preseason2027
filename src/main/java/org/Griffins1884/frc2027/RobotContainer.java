@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.Griffins1884.frc2027.GlobalConstants.RobotMode;
 import org.Griffins1884.frc2027.OI.DriverMap;
+import org.Griffins1884.frc2027.commands.AutoAlignToPoseCommand;
 import org.Griffins1884.frc2027.commands.AutoCommands;
 import org.Griffins1884.frc2027.commands.DriveCommands;
 import org.Griffins1884.frc2027.commands.ShooterCommands;
@@ -409,13 +410,13 @@ public class RobotContainer implements AutoCloseable {
       // flipped.
       driver
           .autoAlign()
-          .whileTrue(
+          .onTrue(
               Commands.defer(
-                  () -> AutoBuilder.pathfindToPose(AUTO_ALIGN_TARGET_POSE, PATH_CONSTRAINTS, 0.0),
-                  Set.of(drive)));
-
-      // .andThen(new AutoAlignToPoseCommand(drive, AUTO_ALIGN_TARGET_POSE))
-      // Right now it's just to the depot
+                      () ->
+                          AutoBuilder.pathfindToPose(AUTO_ALIGN_TARGET_POSE, PATH_CONSTRAINTS, 0.0),
+                      Set.of(drive))
+                  .andThen(new AutoAlignToPoseCommand(drive, AUTO_ALIGN_TARGET_POSE))
+                  .withTimeout(8));
 
       driver
           .alignWithBall()

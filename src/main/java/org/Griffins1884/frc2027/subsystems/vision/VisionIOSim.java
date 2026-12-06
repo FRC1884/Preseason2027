@@ -93,7 +93,7 @@ public class VisionIOSim implements VisionIO {
 
     var results = camera.getAllUnreadResults(); // Can only run once per loop, since it empties it
 
-    // resetInputs(inputs);
+    resetInputs(inputs);
 
     processResults(inputs, results);
 
