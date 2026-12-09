@@ -46,7 +46,7 @@ public class IntakePivotAlgaeConstants {
       new LoggedTunableNumber("IntakePivotAlgae/PICKUP_RAD", -14);
 
   public static final GlobalConstants.Gains GAINS =
-      new GlobalConstants.Gains("IntakePivotAlgae/Gains", 3000, 80, 40, 0.0, 0.0, 0.0, 3);
+      new GlobalConstants.Gains("IntakePivotAlgae/Gains", 0.4, 0, 0, 0.0, 0.0, 0.0, 0);
 
   public static final double POSITION_TOLERANCE = 0.0;
   public static final boolean SOFT_LIMITS_ENABLED = true;
