@@ -83,10 +83,10 @@ public class DiagnosticServer {
         DiagnosticCommands.initTalonFX(CanIDConstants.FRD_ID, new CANBus(CanIDConstants.SWERVE)));
     data.put(
         "Swerve BLD",
-        DiagnosticCommands.initTalonFX(CanIDConstants.BLR_ID, new CANBus(CanIDConstants.SWERVE)));
+        DiagnosticCommands.initTalonFX(CanIDConstants.BLD_ID, new CANBus(CanIDConstants.SWERVE)));
     data.put(
         "Swerve BRD",
-        DiagnosticCommands.initTalonFX(CanIDConstants.BLR_ID, new CANBus(CanIDConstants.SWERVE)));
+        DiagnosticCommands.initTalonFX(CanIDConstants.BRD_ID, new CANBus(CanIDConstants.SWERVE)));
 
     data.forEach((name, motor) -> {
       canIDs.put(name, motor.getDeviceID());
