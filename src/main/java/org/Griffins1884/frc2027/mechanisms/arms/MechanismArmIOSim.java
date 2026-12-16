@@ -21,7 +21,7 @@ public class MechanismArmIOSim implements MechanismArmIO {
             0,
             Units.degreesToRadians(110),
             false,
-            Math.clamp(startingAngle,0,Units.degreesToRadians(110)));
+            Math.clamp(startingAngle, 0, Units.degreesToRadians(110)));
   }
 
   public MechanismArmIOSim(int numMotors, double startingAngle) {
