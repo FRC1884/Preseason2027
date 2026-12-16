@@ -347,7 +347,15 @@ public final class RobotMechanismDefinitions {
 
   private static final List<MechanismDefinition> allDefinitions =
       List.of(
-          INTAKE, INDEXER, SHOOTER, INTAKE_PIVOT, SHOOTER_PIVOT, TURRET, TOOTH_ROLLOUT, SPINDEXER);
+          INTAKE,
+          ALGAE_INTAKE,
+          INDEXER,
+          SHOOTER,
+          INTAKE_PIVOT,
+          SHOOTER_PIVOT,
+          TURRET,
+          TOOTH_ROLLOUT,
+          SPINDEXER);
 
   private RobotMechanismDefinitions() {}
 
