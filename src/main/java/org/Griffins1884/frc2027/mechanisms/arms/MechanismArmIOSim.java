@@ -17,11 +17,11 @@ public class MechanismArmIOSim implements MechanismArmIO {
             DCMotor.getNeoVortex(numMotors),
             (10 / Units.metersToInches(0.012) / 0.5),
             1,
-            Math.clamp(startingAngle, 0, 110),
+            armLength,
             0,
             Units.degreesToRadians(110),
             false,
-            startingAngle);
+            Math.clamp(startingAngle,0,Units.degreesToRadians(110)));
   }
 
   public MechanismArmIOSim(int numMotors, double startingAngle) {
