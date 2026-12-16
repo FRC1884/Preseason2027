@@ -393,6 +393,7 @@ public final class RobotMechanismDefinitions {
       List.of(
           INTAKE,
           ALGAE_INTAKE,
+          ALGAE_INTAKE_PIVOT,
           INDEXER,
           SHOOTER,
           INTAKE_PIVOT,
