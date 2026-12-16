@@ -6,5 +6,5 @@ public class ElevatorSetpoints {
   public static final double startingHeight = 0.00;
   public static final double intakeHeight = 0.15;
   public static final double goalMidHeight = 0.45;
-  public static final double goalHighHeight = 0.90;
+  public static final double goalHighHeight = 0.75;
 }
