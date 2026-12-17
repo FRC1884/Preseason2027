@@ -106,7 +106,6 @@ public class IntakePivotAlgaeSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-    IntakePivotAlgaeSubsystem.IntakePivotAlgaeGoal activeGoal = goal;
     boolean openLoopActive = isOpenLoopControlActive();
     if (!openLoopActive) {
       setGoalPositionInternal(getRequestedPosition());
