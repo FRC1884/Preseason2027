@@ -276,7 +276,7 @@ public abstract class PositionArmMechanism<G extends PositionArmMechanism.PivotG
 
   public void stopOpenLoop() {
     openLoopPercent = 0.0;
-    setOpenLoop(0.0);
+    controlMode = ControlMode.CLOSED_LOOP;
     goalPosition = getPosition(); // hold wherever we stopped
   }
 
