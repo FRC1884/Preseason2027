@@ -13,6 +13,9 @@ import org.Griffins1884.frc2027.GlobalConstants;
 import org.Griffins1884.frc2027.commands.ShooterCommands;
 import org.Griffins1884.frc2027.commands.TurretCommands;
 import org.Griffins1884.frc2027.mechanisms.turrets.PositionTurretMechanism.ControlMode;
+import org.Griffins1884.frc2027.subsystems.elevator.ElevatorIOKraken;
+import org.Griffins1884.frc2027.subsystems.elevator.ElevatorIOSim;
+import org.Griffins1884.frc2027.subsystems.elevator.ElevatorSubsystem;
 import org.Griffins1884.frc2027.subsystems.groups.Arms;
 import org.Griffins1884.frc2027.subsystems.groups.Elevators;
 import org.Griffins1884.frc2027.subsystems.groups.Rollers;
@@ -72,6 +75,7 @@ public class Superstructure extends SubsystemBase {
 
   private final SwerveSubsystem drive;
   @Setter private TurretSubsystem turret;
+  private ElevatorSubsystem elevator;
   private IntakePivotAlgaeSubsystem intakePivotAlgaeSubsystem;
 
   @Getter
@@ -119,10 +123,9 @@ public class Superstructure extends SubsystemBase {
   @Getter private final Arms arms = new Arms();
   private static final double SYS_ID_IDLE_WAIT_SECONDS = 0.5;
 
-  private LoggedTunableNumber middleStageHeightMeters =
-      new LoggedTunableNumber("/Elevator/middleStageHeight", 0.0); // Max: 0.75
-  private LoggedTunableNumber innerStageHeightMeters =
-      new LoggedTunableNumber("/Elevator/innerStageHeight", 0.0); // Max 0.6
+  private double middleStageHeightMeters = 0.0; // Max: 0.75
+  private LoggedTunableNumber requestedHeightMeters =
+      new LoggedTunableNumber("/Elevator/requestedHeight", 0.0);
 
   private double algaeRotationDegrees = 0.0;
   private LoggedTunableNumber requestedRotationDegrees =
@@ -147,6 +150,13 @@ public class Superstructure extends SubsystemBase {
 
   public Superstructure(SwerveSubsystem drive) {
     this.drive = drive;
+    if (ELEVATOR_ENABLED) {
+      this.elevator =
+          switch (MODE) {
+            case REAL -> new ElevatorSubsystem(new ElevatorIOKraken());
+            case SIM, REPLAY -> new ElevatorSubsystem(new ElevatorIOSim());
+          };
+    }
     if (ALGAE_INTAKE_PIVOT_ENABLED) {
       this.intakePivotAlgaeSubsystem =
           switch (MODE) {
@@ -200,6 +210,12 @@ public class Superstructure extends SubsystemBase {
         new Transform3d(new Translation3d(-pivotX, -pivotY, -pivotZ), new Rotation3d()));
   }
 
+  public void updateElevatorHeight() {
+    if (!ELEVATOR_ENABLED) return;
+    elevator.setGoalHeight(requestedHeightMeters.getAsDouble());
+    middleStageHeightMeters = elevator.getPositionMeters();
+  }
+
   public void updateAlgaeRotation() {
     if (ALGAE_INTAKE_PIVOT_ENABLED) {
       intakePivotAlgaeSubsystem.setGoalPosition(
@@ -210,7 +226,9 @@ public class Superstructure extends SubsystemBase {
 
   public void setupSim() {
     if (MODE == GlobalConstants.RobotMode.SIM) {
+      updateElevatorHeight();
       Logger.recordOutput("AdvantageScope/RobotPose", new Pose3d(drive.getPose()));
+      Logger.recordOutput("Elevator/middleStateHeight", middleStageHeightMeters);
       Logger.recordOutput("/Intakes/algaeRotation", algaeRotationDegrees);
 
       updateAlgaeRotation();
@@ -219,14 +237,11 @@ public class Superstructure extends SubsystemBase {
 
       Pose3d middleStagePose =
           baseStagePose.transformBy(
-              new Transform3d(
-                  new Translation3d(0, 0, middleStageHeightMeters.getAsDouble()),
-                  new Rotation3d()));
+              new Transform3d(new Translation3d(0, 0, middleStageHeightMeters), new Rotation3d()));
 
       Pose3d innerStagePose =
           middleStagePose.transformBy(
-              new Transform3d(
-                  new Translation3d(0, 0, innerStageHeightMeters.getAsDouble()), new Rotation3d()));
+              new Transform3d(new Translation3d(0, 0, 0), new Rotation3d()));
 
       Pose3d pvcMountPose = innerStagePose;
 
