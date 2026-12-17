@@ -8,6 +8,7 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.Setter;
+import org.Griffins1884.frc2027.CanIDConstants;
 import org.Griffins1884.frc2027.GlobalConstants;
 import org.Griffins1884.frc2027.commands.ShooterCommands;
 import org.Griffins1884.frc2027.commands.TurretCommands;
@@ -21,6 +22,9 @@ import org.Griffins1884.frc2027.subsystems.groups.Rollers;
 import org.Griffins1884.frc2027.subsystems.indexer.IndexerSubsystem.IndexerGoal;
 import org.Griffins1884.frc2027.subsystems.intake.IntakePivotSubsystem.IntakePivotGoal;
 import org.Griffins1884.frc2027.subsystems.intake.IntakeSubsystem.IntakeGoal;
+import org.Griffins1884.frc2027.subsystems.intakePivotAlgae.IntakePivotAlgaeIOKraken;
+import org.Griffins1884.frc2027.subsystems.intakePivotAlgae.IntakePivotAlgaeIOSim;
+import org.Griffins1884.frc2027.subsystems.intakePivotAlgae.IntakePivotAlgaeSubsystem;
 import org.Griffins1884.frc2027.subsystems.shooter.ShooterConstants;
 import org.Griffins1884.frc2027.subsystems.shooter.ShooterPivotSubsystem.ShooterPivotGoal;
 import org.Griffins1884.frc2027.subsystems.swerve.SwerveSubsystem;
@@ -42,6 +46,7 @@ import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.math.geometry.*;
+import org.wpilib.math.util.Units;
 
 public class Superstructure extends SubsystemBase {
   public enum SuperState {
@@ -71,6 +76,7 @@ public class Superstructure extends SubsystemBase {
   private final SwerveSubsystem drive;
   @Setter private TurretSubsystem turret;
   private ElevatorSubsystem elevator;
+  private IntakePivotAlgaeSubsystem intakePivotAlgaeSubsystem;
 
   @Getter
   private final LoggedNetworkChooser<SuperState> stateChooser =
@@ -121,8 +127,9 @@ public class Superstructure extends SubsystemBase {
   private LoggedTunableNumber requestedHeightMeters =
       new LoggedTunableNumber("/Elevator/requestedHeight", 0.0);
 
-  private LoggedTunableNumber algaeRotationDegrees =
-      new LoggedTunableNumber("/Intakes/algaeRotation", 0.0);
+  private double algaeRotationDegrees = 0.0;
+  private LoggedTunableNumber requestedRotationDegrees =
+      new LoggedTunableNumber("/Intakes/requestedRotationAlgae", 0.0);
   private LoggedTunableNumber coralRotationDegrees =
       new LoggedTunableNumber("/Intakes/coralRotation", 0.0);
 
@@ -139,7 +146,7 @@ public class Superstructure extends SubsystemBase {
   private static final LoggedTunableNumber algaePivotY =
       new LoggedTunableNumber("AlgaePivot/Y", -0.25);
   private static final LoggedTunableNumber algaePivotZ =
-      new LoggedTunableNumber("AlgaePivot/Z", -.485);
+      new LoggedTunableNumber("AlgaePivot/Z", 0.4);
 
   public Superstructure(SwerveSubsystem drive) {
     this.drive = drive;
@@ -148,6 +155,17 @@ public class Superstructure extends SubsystemBase {
           switch (MODE) {
             case REAL -> new ElevatorSubsystem(new ElevatorIOKraken());
             case SIM, REPLAY -> new ElevatorSubsystem(new ElevatorIOSim());
+    }
+    if (ALGAE_INTAKE_PIVOT_ENABLED) {
+      this.intakePivotAlgaeSubsystem =
+          switch (MODE) {
+            case SIM, REPLAY ->
+                new IntakePivotAlgaeSubsystem(
+                    "AlgaeIntakePivotSim", new IntakePivotAlgaeIOSim(1, Math.toRadians(0)));
+            case REAL ->
+                new IntakePivotAlgaeSubsystem(
+                    "AlgaeIntakePivotReal",
+                    new IntakePivotAlgaeIOKraken(CanIDConstants.ALGAE_INTAKE_PIVOT_IDS[0], false));
           };
     }
     configureStateChooser();
@@ -196,12 +214,22 @@ public class Superstructure extends SubsystemBase {
     elevator.setGoalHeight(requestedHeightMeters.getAsDouble());
     middleStageHeightMeters = elevator.getPositionMeters();
   }
+  public void updateAlgaeRotation() {
+    if (ALGAE_INTAKE_PIVOT_ENABLED) {
+      intakePivotAlgaeSubsystem.setGoalPosition(
+          Units.degreesToRadians(requestedRotationDegrees.getAsDouble()));
+      algaeRotationDegrees = Units.radiansToDegrees(intakePivotAlgaeSubsystem.getPosition());
+    }
+  }
 
   public void setupSim() {
     if (MODE == GlobalConstants.RobotMode.SIM) {
       updateElevatorHeight();
       Logger.recordOutput("AdvantageScope/RobotPose", new Pose3d(drive.getPose()));
       Logger.recordOutput("Elevator/middleStateHeight", middleStageHeightMeters);
+      Logger.recordOutput("/Intakes/algaeRotation", algaeRotationDegrees);
+
+      updateAlgaeRotation();
 
       Pose3d baseStagePose = Pose3d.ZERO;
 
@@ -231,7 +259,7 @@ public class Superstructure extends SubsystemBase {
               algaePivotX.get(),
               algaePivotY.get(),
               algaePivotZ.get(),
-              algaeRotationDegrees.getAsDouble());
+              algaeRotationDegrees);
 
       Logger.recordOutput(
           "AdvantageScope/Robot3D",

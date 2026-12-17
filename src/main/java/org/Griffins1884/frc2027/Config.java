@@ -12,7 +12,7 @@ public final class Config {
 
   public static final class Subsystems {
     public static final boolean DRIVETRAIN_ENABLED = true;
-    public static final boolean LEDS_ENABLED = true;
+    public static final boolean LEDS_ENABLED = false;
     public static final boolean AUTONOMOUS_ENABLED = true;
     public static final boolean VISION_ENABLED = true;
     public static final boolean WEBUI_ENABLED = true;
@@ -25,6 +25,8 @@ public final class Config {
     public static final boolean TOOTH_ROLLOUT_ENABLED = true;
     public static final boolean SPINDEXER_ENABLED = true;
     public static final boolean ELEVATOR_ENABLED = true;
+    public static final boolean ALGAE_INTAKE_ENABLED = false;
+    public static final boolean ALGAE_INTAKE_PIVOT_ENABLED = true;
   }
 
   public static final class WebUIConfig {
