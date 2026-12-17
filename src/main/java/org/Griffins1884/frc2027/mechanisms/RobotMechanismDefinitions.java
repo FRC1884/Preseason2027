@@ -43,7 +43,7 @@ public final class RobotMechanismDefinitions {
                           motor(
                               CanIDConstants.ALGAE_INTAKE_IDS[0],
                               IntakeAlgaeConstants.INVERTED[0],
-                              MechanismDefinition.FollowerMode.FOLLOW_LEADER,
+                              MechanismDefinition.FollowerMode.INDEPENDENT,
                               IntakeAlgaeConstants.CURRENT_LIMIT_AMPS),
                           motor(
                               CanIDConstants.ALGAE_INTAKE_IDS[1],
