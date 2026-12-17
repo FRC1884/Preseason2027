@@ -155,6 +155,7 @@ public class Superstructure extends SubsystemBase {
           switch (MODE) {
             case REAL -> new ElevatorSubsystem(new ElevatorIOKraken());
             case SIM, REPLAY -> new ElevatorSubsystem(new ElevatorIOSim());
+          };
     }
     if (ALGAE_INTAKE_PIVOT_ENABLED) {
       this.intakePivotAlgaeSubsystem =
@@ -214,6 +215,7 @@ public class Superstructure extends SubsystemBase {
     elevator.setGoalHeight(requestedHeightMeters.getAsDouble());
     middleStageHeightMeters = elevator.getPositionMeters();
   }
+
   public void updateAlgaeRotation() {
     if (ALGAE_INTAKE_PIVOT_ENABLED) {
       intakePivotAlgaeSubsystem.setGoalPosition(
