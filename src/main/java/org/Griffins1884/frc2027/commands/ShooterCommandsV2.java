@@ -5,6 +5,7 @@ import java.util.Map;
 import org.Griffins1884.frc2027.subsystems.groups.Arms;
 import org.Griffins1884.frc2027.subsystems.shooter.ShooterPivotSubsystem;
 import org.Griffins1884.frc2027.util.LoggedTunableNumber;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.util.Units;
 
 public class ShooterCommandsV2 {
@@ -29,6 +30,18 @@ public class ShooterCommandsV2 {
     public static final double AIR_PRESSURE_PASCALS = 100800;
     public static final double AIR_TEMPERATURE_KELVIN = 281.15;
     public static final double SPECIFIC_GAS_CONSTANT = 287.05;
+
+    public static final double SHOT_MOUNT_HEIGHT_METERS = 2;
+    public static final double TARGET_HEIGHT_METERS = 6;
+
+    public static final LoggedTunableNumber CHORD_TO_CURVE_OFFSET =
+        new LoggedTunableNumber("/Shooter/Curve Offset", 0.0);
+    public static final LoggedTunableNumber DESIRED_END_VELOCITY =
+        new LoggedTunableNumber("/Shooter/End Velocity", 3.0);
+    public static final LoggedTunableNumber SHOT_TOLERANCE_Z =
+        new LoggedTunableNumber("/Shooter/ToleranceZ", 0.2);
+    public static final LoggedTunableNumber SHOT_TOLERANCE_X =
+        new LoggedTunableNumber("/Shooter/ToleranceX", 0.5);
 
     public static final double DRAG_COEFFICIENT = calculateDragCoefficient();
     public static final double TERMINAL_VELOCITY =
@@ -64,6 +77,12 @@ public class ShooterCommandsV2 {
       Y1,
       X2,
       Y2
+    }
+
+    public enum SHOT_VALIDITY {
+      VALID,
+      OVERSHOT,
+      UNDERSHOT
     }
 
     private static double getAngleRelativeToHorizontal() {
@@ -107,6 +126,83 @@ public class ShooterCommandsV2 {
                   - polarCoordinates.get(SHOT_POS_QUALIFIER.Y1))
               / (polarCoordinates.get(SHOT_POS_QUALIFIER.X2)
                   - polarCoordinates.get(SHOT_POS_QUALIFIER.X1)));
+    }
+
+    public static double calcArcDisplacement(Pose2d robotPose, Pose2d targetPose) {
+      double dh =
+          Math.abs(
+              ShooterConstants.TARGET_HEIGHT_METERS - ShooterConstants.SHOT_MOUNT_HEIGHT_METERS);
+      double dx = robotPose.getTranslation().getDistance(targetPose.getTranslation());
+      return Math.sqrt(Math.pow(dx, 2) + Math.pow(dh, 2))
+          + ShooterConstants.CHORD_TO_CURVE_OFFSET.get();
+    }
+
+    private static double calcQuadraticCoefficient(double arcDisplacement) {
+      return (ShooterConstants.PROJECTILE_MASS_KG / 2)
+          - ((ShooterConstants.K_EFF.get() * arcDisplacement) / 4);
+    }
+
+    private static double calcLinearCoefficient(double arcDisplacement) {
+      return -(ShooterConstants.K_EFF.get()
+              * arcDisplacement
+              * ShooterConstants.DESIRED_END_VELOCITY.get())
+          / 2;
+    }
+
+    private static double calcConstantTerm(double arcDisplacement) {
+      double firstSegment =
+          ShooterConstants.PROJECTILE_MASS_KG
+              * ShooterConstants.GRAVITY
+              * (ShooterConstants.TARGET_HEIGHT_METERS - ShooterConstants.SHOT_MOUNT_HEIGHT_METERS);
+      double secondSegment =
+          0.5
+              * ShooterConstants.PROJECTILE_MASS_KG
+              * Math.pow(ShooterConstants.DESIRED_END_VELOCITY.get(), 2);
+      double thirdSegment = 0;
+      double fourthSegment =
+          (ShooterConstants.K_EFF.get()
+                  * arcDisplacement
+                  * Math.pow(ShooterConstants.DESIRED_END_VELOCITY.get(), 2))
+              / 4;
+
+      return -(firstSegment + secondSegment + thirdSegment + fourthSegment);
+    }
+
+    private static double calcInitialVelocity(Pose2d robotPose, Pose2d targetPose) {
+      double arcDisplacement = calcArcDisplacement(robotPose, targetPose);
+      double quadratic = calcQuadraticCoefficient(arcDisplacement);
+      double linear = calcLinearCoefficient(arcDisplacement);
+      double constant = calcConstantTerm(arcDisplacement);
+
+      double topHalf = -linear + Math.sqrt(Math.pow(linear, 2) - (4 * quadratic * constant));
+      double bottomHalf = 2 * quadratic;
+
+      return topHalf / bottomHalf;
+    }
+
+    private static SHOT_VALIDITY isValidShot(Pose2d robotPose, Pose2d targetPose) {
+      double initialVelocity = calcInitialVelocity(robotPose, targetPose);
+      double dx = robotPose.getTranslation().getDistance(targetPose.getTranslation());
+      double angle = calcShotAngle();
+
+      double time = dx / (initialVelocity * Math.cos(angle));
+
+      double predictedHeight =
+          ShooterConstants.SHOT_MOUNT_HEIGHT_METERS
+              + (initialVelocity * Math.sin(angle) * time)
+              - 0.5 * ShooterConstants.GRAVITY * Math.pow(time, 2);
+      double predictedX =
+          (Math.pow(initialVelocity, 2) * Math.sin(2 * angle)) / ShooterConstants.GRAVITY;
+      if (Math.abs(predictedHeight - ShooterConstants.SHOT_TOLERANCE_Z.get())
+          > ShooterConstants.TARGET_HEIGHT_METERS) {
+        return SHOT_VALIDITY.OVERSHOT;
+      } else if (Math.abs(predictedHeight - ShooterConstants.SHOT_TOLERANCE_Z.get())
+              <= ShooterConstants.TARGET_HEIGHT_METERS
+          && Math.abs(predictedX - dx) <= ShooterConstants.SHOT_TOLERANCE_X.get()) {
+        return SHOT_VALIDITY.VALID;
+      }
+
+      return SHOT_VALIDITY.UNDERSHOT;
     }
   }
 }
