@@ -3,19 +3,22 @@ package org.Griffins1884.frc2027.commands;
 import java.util.HashMap;
 import java.util.Map;
 import org.Griffins1884.frc2027.subsystems.groups.Arms;
+import org.Griffins1884.frc2027.subsystems.groups.Rollers;
 import org.Griffins1884.frc2027.subsystems.shooter.ShooterPivotSubsystem;
+import org.Griffins1884.frc2027.subsystems.shooter.ShooterSubsystem;
 import org.Griffins1884.frc2027.subsystems.swerve.SwerveSubsystem;
 import org.Griffins1884.frc2027.util.LoggedTunableNumber;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 
 public class ShooterCommandsV2 {
   public static ShooterPivotSubsystem shooterPivot;
+  public static ShooterSubsystem shooter;
 
-  public ShooterCommandsV2(Arms arms) {
+  public ShooterCommandsV2(Arms arms, Rollers rollers) {
     shooterPivot = arms.shooterPivot;
+    shooter = rollers.shooter;
   }
 
   public static final class ShooterConstants {
@@ -46,7 +49,8 @@ public class ShooterCommandsV2 {
     public static final LoggedTunableNumber SHOT_TOLERANCE_X =
         new LoggedTunableNumber("/Shooter/ToleranceX", 0.5);
 
-    public static final double DRAG_COEFFICIENT = calculateDragCoefficient();
+    public static final LoggedTunableNumber DRAG_COEFFICIENT =
+        new LoggedTunableNumber("/Shooter/Drag", 0.0);
     public static final double TERMINAL_VELOCITY =
         0.1; // TODO: Drop the projectile using motion sensor to calculate
 
@@ -180,7 +184,9 @@ public class ShooterCommandsV2 {
       double topHalf = -linear + Math.sqrt(Math.pow(linear, 2) - (4 * quadratic * constant));
       double bottomHalf = 2 * quadratic;
 
-      return topHalf / bottomHalf;
+      return (topHalf / bottomHalf)
+          + ShooterConstants.COF.get()
+          + ShooterConstants.DRAG_COEFFICIENT.get();
     }
 
     private static SHOT_VALIDITY isValidShot(Pose2d robotPose, Pose2d targetPose) {
@@ -208,10 +214,10 @@ public class ShooterCommandsV2 {
       return SHOT_VALIDITY.UNDERSHOT;
     }
 
-    private static void updateHoodAngleUntilValid(Pose2d robotPose, Pose2d targetPose){
+    private static void updateHoodAngleUntilValid(Pose2d robotPose, Pose2d targetPose) {
       SHOT_VALIDITY validity = isValidShot(robotPose, targetPose);
 
-      while (validity != SHOT_VALIDITY.VALID){
+      while (validity != SHOT_VALIDITY.VALID) {
         if (validity == SHOT_VALIDITY.UNDERSHOT) {
           shooterPivot.setGoalPosition(shooterPivot.getPosition() - 0.01);
         } else if (validity == SHOT_VALIDITY.OVERSHOT) {
@@ -222,20 +228,38 @@ public class ShooterCommandsV2 {
       }
     }
 
-    private static AutoAlignToPoseCommand autoAlignToTarget(SwerveSubsystem drive, Pose2d targetPose){
+    private static AutoAlignToPoseCommand autoAlignToTarget(
+        SwerveSubsystem drive, Pose2d targetPose) {
       Pose2d robotPose = drive.getPose();
 
-      double dx = Math.abs(targetPose.getX()-robotPose.getX());
-      double dy = Math.abs(targetPose.getY()- robotPose.getY());
+      double dx = Math.abs(targetPose.getX() - robotPose.getX());
+      double dy = Math.abs(targetPose.getY() - robotPose.getY());
 
       boolean isLeft = targetPose.getY() - robotPose.getY() > 0;
 
-      double alignedAngle = Units.degreesToRadians(90)-Math.acos(dx/dy);
+      double alignedAngle = Units.degreesToRadians(90) - Math.acos(dx / dy);
       alignedAngle = isLeft ? alignedAngle : -alignedAngle;
 
-      Pose2d desiredPose = new Pose2d(robotPose.getTranslation(),new Rotation2d(alignedAngle));
+      Pose2d desiredPose = new Pose2d(robotPose.getTranslation(), new Rotation2d(alignedAngle));
 
       return new AutoAlignToPoseCommand(drive, desiredPose);
+    }
+
+    private static void runFullShooterSequence(SwerveSubsystem drive, Pose2d targetPose) {
+      Pose2d robotPose = drive.getPose();
+
+      AutoAlignToPoseCommand alignCommand = autoAlignToTarget(drive, targetPose);
+      alignCommand.initialize();
+      alignCommand.execute();
+
+      updateHoodAngleUntilValid(robotPose, targetPose);
+
+      double initialVelocity = calcInitialVelocity(robotPose, targetPose);
+      double angularVelocity =
+          (initialVelocity / ShooterConstants.TRANSFER_FACTOR)
+              / ShooterConstants.ROLLER_RADIUS_METERS;
+
+      shooter.setTargetVelocityRpm(angularVelocity);
     }
   }
 }
