@@ -4,8 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 import org.Griffins1884.frc2027.subsystems.groups.Arms;
 import org.Griffins1884.frc2027.subsystems.shooter.ShooterPivotSubsystem;
+import org.Griffins1884.frc2027.subsystems.swerve.SwerveSubsystem;
 import org.Griffins1884.frc2027.util.LoggedTunableNumber;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 
 public class ShooterCommandsV2 {
@@ -71,7 +74,7 @@ public class ShooterCommandsV2 {
     }
   }
 
-  public static final class ShotProfile {
+  public static class ShotProfile {
     public enum SHOT_POS_QUALIFIER {
       X1,
       Y1,
@@ -98,7 +101,7 @@ public class ShooterCommandsV2 {
       double X1 = Math.cos(shooterPivotAngle) * ShooterConstants.HOOD_RADIUS;
       double Y1 = Math.sin(shooterPivotAngle) * ShooterConstants.HOOD_RADIUS;
 
-      double X2, Y2 = 0;
+      double X2, Y2;
 
       if (shooterPivotAngle - angleDelta <= ShooterConstants.STARTING_HOOD_ANGLE) {
         X2 = Math.cos(shooterPivotAngle + angleDelta) * ShooterConstants.HOOD_RADIUS;
@@ -196,13 +199,43 @@ public class ShooterCommandsV2 {
       if (Math.abs(predictedHeight - ShooterConstants.SHOT_TOLERANCE_Z.get())
           > ShooterConstants.TARGET_HEIGHT_METERS) {
         return SHOT_VALIDITY.OVERSHOT;
-      } else if (Math.abs(predictedHeight - ShooterConstants.SHOT_TOLERANCE_Z.get())
-              <= ShooterConstants.TARGET_HEIGHT_METERS
+      } else if (Math.abs(predictedHeight - ShooterConstants.TARGET_HEIGHT_METERS)
+              <= ShooterConstants.SHOT_TOLERANCE_Z.get()
           && Math.abs(predictedX - dx) <= ShooterConstants.SHOT_TOLERANCE_X.get()) {
         return SHOT_VALIDITY.VALID;
       }
 
       return SHOT_VALIDITY.UNDERSHOT;
+    }
+
+    private static void updateHoodAngleUntilValid(Pose2d robotPose, Pose2d targetPose){
+      SHOT_VALIDITY validity = isValidShot(robotPose, targetPose);
+
+      while (validity != SHOT_VALIDITY.VALID){
+        if (validity == SHOT_VALIDITY.UNDERSHOT) {
+          shooterPivot.setGoalPosition(shooterPivot.getPosition() - 0.01);
+        } else if (validity == SHOT_VALIDITY.OVERSHOT) {
+          shooterPivot.setGoalPosition(shooterPivot.getPosition() + 0.01);
+        }
+
+        validity = isValidShot(robotPose, targetPose);
+      }
+    }
+
+    private static AutoAlignToPoseCommand autoAlignToTarget(SwerveSubsystem drive, Pose2d targetPose){
+      Pose2d robotPose = drive.getPose();
+
+      double dx = Math.abs(targetPose.getX()-robotPose.getX());
+      double dy = Math.abs(targetPose.getY()- robotPose.getY());
+
+      boolean isLeft = targetPose.getY() - robotPose.getY() > 0;
+
+      double alignedAngle = Units.degreesToRadians(90)-Math.acos(dx/dy);
+      alignedAngle = isLeft ? alignedAngle : -alignedAngle;
+
+      Pose2d desiredPose = new Pose2d(robotPose.getTranslation(),new Rotation2d(alignedAngle));
+
+      return new AutoAlignToPoseCommand(drive, desiredPose);
     }
   }
 }
